@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmRent - Find & Rent Farm Machines</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f8f9fa; }
+        
+        .header { 
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%); 
+            color: white; 
+            padding: 1rem 2rem; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 500; }
+        .auth-btns { display: flex; gap: 1rem; }
+        .btn { padding: 0.5rem 1.5rem; border-radius: 25px; border: none; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .btn-primary { background: #ff6b35; color: white; }
+        .btn-secondary { background: transparent; color: white; border: 2px solid white; }
+
+        .hero { 
+            background: linear-gradient(rgba(45,90,39,0.8), rgba(45,90,39,0.8)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23e8f4e8" width="1200" height="600"/><path fill="%232d5a27" opacity="0.1" d="M0 300 Q300 100 600 300 T1200 300 V600 H0 Z"/></svg>'); 
+            color: white; 
+            text-align: center; 
+            padding: 5rem 2rem; 
+        }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        .search-container { 
+            background: white; 
+            padding: 2rem; 
+            border-radius: 20px; 
+            max-width: 800px; 
+            margin: 0 auto 4rem; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+        }
+        .search-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; }
+        .search-input { padding: 1rem; border: 2px solid #e1e5e9; border-radius: 12px; font-size: 16px; }
+        .search-input:focus { outline: none; border-color: #2d5a27; }
+        @media (max-width: 768px) { .search-grid { grid-template-columns: 1fr; } }
+
+        .ai-assist { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            padding: 2rem; 
+            border-radius: 20px; 
+            text-align: center; 
+            margin-bottom: 4rem; 
+            box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+        }
+        .ai-btn { background: white; color: #667eea; padding: 1rem 2rem; border-radius: 50px; font-weight: bold; border: none; cursor: pointer; }
+
+        .machines-grid { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 2rem 4rem; 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+            gap: 2rem; 
+        }
+        .machine-card { 
+            background: white; 
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .machine-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+        .machine-img { height: 200px; background: linear-gradient(45deg, #4facfe, #00f2fe); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .machine-info { padding: 1.5rem; }
+        .machine-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem; color: #2d5a27; }
+        .machine-meta { display: flex; justify-content: space-between; margin-bottom: 1rem; color: #666; }
+        .price { font-size: 1.5rem; font-weight: bold; color: #ff6b35; }
+        .machine-desc { color: #666; margin-bottom: 1.5rem; }
+        .card-actions { display: flex; gap: 1rem; }
+        .btn-small { flex: 1; padding: 0.75rem; border-radius: 10px; font-size: 14px; }
+
+        .map-placeholder { 
+            height: 300px; 
+            background: #e9ecef; 
+            border-radius: 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            margin: 4rem 2rem; 
+            font-size: 1.2rem; 
+            color: #666;
+        }
+
+        .stats { 
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%); 
+            color: white; 
+            padding: 3rem 2rem; 
+            text-align: center; 
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 3rem; font-weight: bold; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+            .machines-grid { grid-template-columns: 1fr; padding: 0 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">🌾 FarmRent</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#machines">Machines</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="auth-btns">
+                <button class="btn btn-secondary" onclick="showLogin()">Login</button>
+                <button class="btn btn-primary" onclick="showSignup()">Sign Up</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1>Rent Farm Machines Nearby</h1>
+        <p>Tractors, harvesters, and equipment delivered to your field. Save 70% vs buying!</p>
+        <div class="search-container">
+            <div class="search-grid">
+                <input class="search-input" placeholder="📍 Village/Area (Narnaund)" id="location">
+                <input class="search-input" type="date" id="date">
+                <select class="search-input" id="machineType">
+                    <option>🚜 All Machines</option>
+                    <option>🚜 Tractor</option>
+                    <option>🌾 Harvester</option>
+                    <option>💧 Sprayer</option>
+                    <option>🌱 Seeder</option>
+                </select>
+                <button class="search-input btn btn-primary" onclick="searchMachines()">🔍 Search</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Assistant -->
+    <section class="ai-assist">
+        <h2>🤖 AI Farm Assistant</h2>
+        <p>"Need tractor for 2 acres wheat harvesting tomorrow near Narnaund?"</p>
+        <button class="ai-btn" onclick="aiChat()">Ask AI →</button>
+    </section>
+
+    <!-- Machines Grid -->
+    <section class="machines-grid" id="machines">
+        <div class="machine-card">
+            <div class="machine-img">🚜</div>
+            <div class="machine-info">
+                <div class="machine-title">Mahindra 575 DI Tractor</div>
+                <div class="machine-meta">
+                    <span>📍 Narnaund, 5km</span>
+                    <span class="price">₹800/hr</span>
+                </div>
+                <p class="machine-desc">50HP with rotavator. Fuel included. Available tomorrow.</p>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-small" onclick="addToWishlist(this)">❤️ Wishlist</button>
+                    <button class="btn btn-secondary btn-small" onclick="bookNow(this)">Book Now</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="machine-card">
+            <div class="machine-img">🌾</div>
+            <div class="machine-info">
+                <div class="machine-title">Combine Harvester</div>
+                <div class="machine-meta">
+                    <span>📍 Hisar, 15km</span>
+                    <span class="price">₹2500/hr</span>
+                </div>
+                <p class="machine-desc">Self-propelled, 4 acres/hour capacity. Perfect for wheat.</p>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-small" onclick="addToWishlist(this)">❤️ Wishlist</button>
+                    <button class="btn btn-secondary btn-small" onclick="bookNow(this)">Book Now</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="machine-card">
+            <div class="machine-img">💧</div>
+            <div class="machine-info">
+                <div class="machine-title">Boom Sprayer</div>
+                <div class="machine-meta">
+                    <span>📍 Barwala, 8km</span>
+                    <span class="price">₹400/hr</span>
+                </div>
+                <p class="machine-desc">12m width, pesticide ready. Operator included.</p>
+                <div class="card-actions">
+                    <button class="btn btn-primary btn-small" onclick="addToWishlist(this)">❤️ Wishlist</button>
+                    <button class="btn btn-secondary btn-small" onclick="bookNow(this)">Book Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map -->
+    <div class="map-placeholder">
+        🗺️ Interactive Map - Machines near you in Narnaund, Haryana
+    </div>
+
+    <!-- Stats -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat">
+                <div class="stat-number">5,000+</div>
+                <div>Machines Available</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">98%</div>
+                <div>On-Time Delivery</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">12,000+</div>
+                <div>Happy Farmers</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">24/7</div>
+                <div>Support</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Search functionality
+        function searchMachines() {
+            const location = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const type = document.getElementById('machineType').value;
+            
+            alert(`Searching ${type} in ${location} for ${date || 'any date'}...\n\n✅ Found 23 machines nearby!`);
+            // In production: fetch('/api/search', { location, date, type })
+        }
+
+        // AI Chat
+        function aiChat() {
+            const query = prompt("Ask our AI Farm Assistant:\n(ex: 'tractor for 2 acres tomorrow')");
+            if (query) {
+                alert(`🤖 AI: "Found 3 tractors near Narnaund for ₹750-₹900/hr. Best match: Mahindra 575 DI, available 9AM tomorrow."`);
+            }
+        }
+
+        // Wishlist & Booking
+        function addToWishlist(btn) {
+            btn.textContent = '❤️ Saved!';
+            btn.style.background = '#ff6b35';
+            setTimeout(() => btn.textContent = '❤️ Wishlist', 2000);
+        }
+
+        function bookNow(btn) {
+            alert('🎉 Booking flow activated!\n\nNext: Calendar → Payment → Confirm');
+        }
+
+        // Auth modals (links to your previous pages)
+        function showLogin() { window.open('login.html', '_blank'); }
+        function showSignup() { window.open('signup.html', '_blank'); }
+
+        // Local storage for wishlist
+        if (!localStorage.getItem('wishlist')) localStorage.setItem('wishlist', JSON.stringify([]));
+    </script>
+</body>
+</html>
